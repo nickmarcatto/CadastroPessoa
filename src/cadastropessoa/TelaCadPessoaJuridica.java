@@ -15,6 +15,7 @@ public class TelaCadPessoaJuridica extends javax.swing.JInternalFrame {
 
     TelaPrincipal telaPrincipal;
     private int posicao = -1;
+    private int idAtual = 0;
     /**
      * Creates new form TelaCadPessoa
      */
@@ -184,10 +185,6 @@ public class TelaCadPessoaJuridica extends javax.swing.JInternalFrame {
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // Gravar
         if(camposPreenchidos()){
-            /*Pessoa pessoa = new Pessoa();
-            pessoa.setNome(txtNome.getText());
-            pessoa.setEndereco(txtEndereco.getText());
-            pessoa.setEmail(txtEmail.getText());*/
             Pessoa pessoa = new PessoaJuridica(
                     txtNome.getText(),
                     txtEndereco.getText(),
@@ -198,12 +195,12 @@ public class TelaCadPessoaJuridica extends javax.swing.JInternalFrame {
             String mensagem  = "";
             //se a variável posicao == -1 gravar novo registro
             // senão (!=) atualizar registro
-            if(posicao == -1){
+            if(idAtual == 0){
                 //adicionar esta pessoa no array listaPessoas na tela principal:
-                telaPrincipal.adicionarPessoaLista(pessoa);
+                if (!telaPrincipal.adicionarPessoaLista(pessoa)) return;
                 mensagem = "Pessoa cadastrada com sucesso!";
             }else{
-                telaPrincipal.atualizarPessoaLista(pessoa, posicao);
+                if (!telaPrincipal.atualizarPessoaLista(pessoa, idAtual)) return;
                 mensagem = "Pessoa atualizada com sucesso!";
             }
             limparTela();
@@ -231,6 +228,7 @@ public class TelaCadPessoaJuridica extends javax.swing.JInternalFrame {
         }
         if(posicao < lstPessoa.size()){
             PessoaJuridica pessoa = (PessoaJuridica) lstPessoa.get(posicao);
+            idAtual = pessoa.getId();
             txtNome.setText(pessoa.getNome());
             txtEndereco.setText(pessoa.getEndereco());
             txtEmail.setText(pessoa.getEmail());
@@ -246,6 +244,7 @@ public class TelaCadPessoaJuridica extends javax.swing.JInternalFrame {
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         // Navegar para à esquerda
         List<Pessoa> lstPessoa = telaPrincipal.getListaPessoa();
+        posicao = Math.min(posicao, lstPessoa.size());
         posicao--; //posicao = posicao-1
         //pula quem não é Pessoa Jurídica
         while(posicao > -1 && !(lstPessoa.get(posicao) instanceof PessoaJuridica)){
@@ -253,6 +252,7 @@ public class TelaCadPessoaJuridica extends javax.swing.JInternalFrame {
         }
         if(posicao > -1){
             PessoaJuridica pessoa = (PessoaJuridica) lstPessoa.get(posicao);
+            idAtual = pessoa.getId();
             txtNome.setText(pessoa.getNome());
             txtEndereco.setText(pessoa.getEndereco());
             txtEmail.setText(pessoa.getEmail());
@@ -267,7 +267,7 @@ public class TelaCadPessoaJuridica extends javax.swing.JInternalFrame {
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
         // Botao de excluir pessoa
-        if (posicao == -1) {
+        if (idAtual == 0) {
             JOptionPane.showMessageDialog(
                     null, 
                     "Nenhuma pessoa está sendo exibida para excluir!");
@@ -278,7 +278,7 @@ public class TelaCadPessoaJuridica extends javax.swing.JInternalFrame {
                 "Confirmar exclusão",
                 JOptionPane.YES_NO_OPTION);
         if (resposta == JOptionPane.YES_OPTION) {
-            telaPrincipal.removerPessoaLista(posicao);
+            if (!telaPrincipal.removerPessoaLista(idAtual)) return;
             limparTela();
             posicao = -1;
             JOptionPane.showMessageDialog(null, "Pessoa excluída com sucesso!");
@@ -306,6 +306,7 @@ public class TelaCadPessoaJuridica extends javax.swing.JInternalFrame {
    
     //método para limpar os campos da tela
     private void limparTela(){
+        idAtual = 0;
         txtNome.setText("");
         txtEndereco.setText("");
         txtEmail.setText("");

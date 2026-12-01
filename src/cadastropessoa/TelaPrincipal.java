@@ -22,15 +22,28 @@ public class TelaPrincipal extends javax.swing.JFrame {
      */
     public TelaPrincipal() {
         initComponents();
+        setTitle("CadastroPessoa - Pessoas, Produtos e Vendas");
+        jDesktopPane1.setPreferredSize(new java.awt.Dimension(900, 610));
+        pack();
+        setLocationRelativeTo(null);
         atualizarBaseDados();
-        
-        /*
-        if(Conexao.getConexao() != null){
-            PessoaDAO pessoaDAO = new PessoaDAO();
-            listaPessoa = pessoaDAO.listar();
-        }*/
-            //System.out.println("Conectou!");
-        
+    }
+
+    private void abrirTela(Class<? extends javax.swing.JInternalFrame> tipo,
+            java.util.function.Supplier<? extends javax.swing.JInternalFrame> criar) {
+        for (javax.swing.JInternalFrame tela : jDesktopPane1.getAllFrames()) {
+            if (tipo.isInstance(tela)) {
+                tela.moveToFront();
+                try { tela.setIcon(false); tela.setSelected(true); }
+                catch (java.beans.PropertyVetoException ex) { /* mantém a tela aberta */ }
+                return;
+            }
+        }
+        javax.swing.JInternalFrame tela = criar.get();
+        jDesktopPane1.add(tela);
+        tela.setLocation(12, 12);
+        tela.setVisible(true);
+        try { tela.setSelected(true); } catch (java.beans.PropertyVetoException ex) { /* mantém a tela aberta */ }
     }
 
     /**
@@ -132,12 +145,12 @@ public class TelaPrincipal extends javax.swing.JFrame {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jDesktopPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(jDesktopPane1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(jDesktopPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jDesktopPane1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(0, 12, Short.MAX_VALUE))
         );
 
@@ -146,10 +159,8 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
     private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
         // TODO add your handling code here:
-        TelaCadPessoaFisica telaCadPessoa = new TelaCadPessoaFisica(this);
-        jDesktopPane1.add(telaCadPessoa);
-        telaCadPessoa.setVisible(true);
         atualizarBaseDados();
+        abrirTela(TelaCadPessoaFisica.class, () -> new TelaCadPessoaFisica(this));
     }//GEN-LAST:event_jMenuItem1ActionPerformed
 
     private void jMenuItem3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem3ActionPerformed
@@ -164,10 +175,8 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
     private void jMenuItem4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem4ActionPerformed
         // TODO add your handling code here:
-        TelaCadPessoaJuridica telaCadPessoa = new TelaCadPessoaJuridica(this);
-        jDesktopPane1.add(telaCadPessoa);
-        telaCadPessoa.setVisible(true);
         atualizarBaseDados();
+        abrirTela(TelaCadPessoaJuridica.class, () -> new TelaCadPessoaJuridica(this));
     }//GEN-LAST:event_jMenuItem4ActionPerformed
 
     private void jMenuItem6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem6ActionPerformed
@@ -239,45 +248,32 @@ public class TelaPrincipal extends javax.swing.JFrame {
         this.listaPessoa = listaPessoa;
     }
     
-    public void adicionarPessoaLista(Pessoa pessoa){
-        //adicionar na lista
-        //this.listaPessoa.add(pessoa);
-        if(Conexao.getConexao() != null){
-            PessoaDAO pessoaDAO = new PessoaDAO();            
-            pessoaDAO.inserir(pessoa);
-        }
-        atualizarBaseDados();
+    public boolean adicionarPessoaLista(Pessoa pessoa) {
+        boolean ok = new PessoaDAO().inserir(pessoa);
+        if (ok) atualizarBaseDados();
+        return ok;
     }
 
-    public void atualizarPessoaLista(Pessoa pessoa, int posicao) {
-        //atualizar o objeto na posição X dentro do array
-        //this.listaPessoa.set(posicao, pessoa);
-        if(Conexao.getConexao() != null){
-            PessoaDAO pessoaDAO = new PessoaDAO();
-            //a tela cria um objeto novo (id = 0), então pego o id da pessoa que está na posição
-            pessoa.setId(getListaPessoa().get(posicao).getId());
-            pessoaDAO.atualizar(pessoa);
-        }
-        atualizarBaseDados();
+    public boolean atualizarPessoaLista(Pessoa pessoa, int id) {
+        pessoa.setId(id);
+        boolean ok = new PessoaDAO().atualizar(pessoa);
+        if (ok) atualizarBaseDados();
+        return ok;
     }
 
-    public void removerPessoaLista(int posicao) {
-        //remover o objeto na posição X dentro do array
-        //this.listaPessoa.remove(posicao);
-        if(Conexao.getConexao() != null){
-            PessoaDAO pessoaDAO = new PessoaDAO();
-            Pessoa pessoa = getListaPessoa().get(posicao);
-            pessoaDAO.excluir(pessoa);
+    public boolean removerPessoaLista(int id) {
+        for (Pessoa pessoa : listaPessoa) {
+            if (pessoa.getId() == id) {
+                boolean ok = new PessoaDAO().excluir(pessoa);
+                if (ok) atualizarBaseDados();
+                return ok;
+            }
         }
-        atualizarBaseDados();
+        JOptionPane.showMessageDialog(this, "Pessoa não encontrada.");
+        return false;
     }
-    
-    public void atualizarBaseDados(){
-        listaPessoa = new ArrayList<>(); //zero a lista e atualizo no banco de dados
-        if(Conexao.getConexao() != null){
-            PessoaDAO pessoaDAO = new PessoaDAO();            
-            listaPessoa = pessoaDAO.listar();
-        }
+
+    public void atualizarBaseDados() {
+        listaPessoa = new PessoaDAO().listar();
     }
-    
 }

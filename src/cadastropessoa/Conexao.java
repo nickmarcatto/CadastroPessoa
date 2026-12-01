@@ -1,63 +1,40 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package cadastropessoa;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 import javax.swing.JOptionPane;
 
-/**
- *
- * @author Professor
- */
 public class Conexao {
-    private static final String URL  = "jdbc:mysql://localhost:3306/cadastro_pessoa";
-    private static final String USER = "root"; //usuário
-    private static final String PASS = ""; //senha
-    
-    public static Connection getConexao() {
-        //Tratador de erro
-        try{
-            //tentar
-            return DriverManager.getConnection(URL,USER, PASS);
-        }catch(SQLException ex){
-            //capturar o erro
-            JOptionPane.showMessageDialog(null, 
-                    "Não consegui conectar!");
-            return null;
-        }
+    private static final String URL = "jdbc:mysql://localhost:3306/cadastro_pessoa";
+    private static final String USER = System.getenv().getOrDefault("MYSQL_USER", "root");
+    private static final String PASS = System.getenv().getOrDefault("MYSQL_PASSWORD", "");
+
+    public static Connection getConexao() throws SQLException {
+        return DriverManager.getConnection(URL, USER, PASS);
     }
 
-    //cria a base de dados a partir do banco_dados.sql, caso ela ainda não exista
-    public static void criarBaseDados() {
-        //conecta no servidor, sem escolher a base (ela pode não existir)
-        //allowMultiQueries permite executar o arquivo .sql inteiro de uma vez
+    // Mantém o comportamento original: cria a base apenas se ainda não existir.
+    public static boolean criarBaseDados() {
         String urlServidor = "jdbc:mysql://localhost:3306/?allowMultiQueries=true";
-        try(Connection con = DriverManager.getConnection(urlServidor, USER, PASS);
-            Statement st = con.createStatement()){
-            ResultSet rs = st.executeQuery("SHOW DATABASES LIKE 'cadastro_pessoa'");
-            if(rs.next()){
-                return; //a base já existe, não faz nada
+        try (Connection con = DriverManager.getConnection(urlServidor, USER, PASS);
+             PreparedStatement ps = con.prepareStatement("SHOW DATABASES LIKE ?")) {
+            ps.setString(1, "cadastro_pessoa");
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return true;
             }
-            //o arquivo fica na pasta do projeto (pasta onde o NetBeans roda o sistema)
+            // Script fixo do projeto, não contém dados digitados pelo usuário.
             String script = Files.readString(Paths.get("banco_dados.sql"));
-            st.execute(script);
-            JOptionPane.showMessageDialog(null,
-                    "Base de dados criada com sucesso!");
-        }catch(SQLException | IOException ex){
-            JOptionPane.showMessageDialog(null,
-                    "Erro ao criar a base de dados.\n" + ex.getMessage());
+            try (Statement st = con.createStatement()) {
+                st.execute(script);
+                while (st.getMoreResults() || st.getUpdateCount() != -1) { }
+            }
+            JOptionPane.showMessageDialog(null, "Base de dados criada com sucesso!");
+            return true;
+        } catch (SQLException | IOException ex) {
+            JOptionPane.showMessageDialog(null, "Erro ao acessar/criar a base de dados.\n" + ex.getMessage());
+            return false;
         }
     }
-
 }
-
-   
