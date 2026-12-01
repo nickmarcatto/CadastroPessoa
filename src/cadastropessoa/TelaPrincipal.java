@@ -23,6 +23,14 @@ public class TelaPrincipal extends javax.swing.JFrame {
     public TelaPrincipal() {
         initComponents();
         setTitle("CadastroPessoa - Pessoas, Produtos e Vendas");
+        javax.swing.JMenu menuNegocios = new javax.swing.JMenu("Negócios");
+        javax.swing.JMenuItem menuProdutos = new javax.swing.JMenuItem("Cadastro de produtos");
+        javax.swing.JMenuItem menuVendas = new javax.swing.JMenuItem("Vendas");
+        menuProdutos.addActionListener(e -> abrirTela(TelaCadProduto.class, TelaCadProduto::new));
+        menuVendas.addActionListener(e -> abrirTela(TelaVenda.class, TelaVenda::new));
+        menuNegocios.add(menuProdutos);
+        menuNegocios.add(menuVendas);
+        jMenuBar1.add(menuNegocios, 1);
         jDesktopPane1.setPreferredSize(new java.awt.Dimension(900, 610));
         pack();
         setLocationRelativeTo(null);
