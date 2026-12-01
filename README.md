@@ -5,9 +5,9 @@ Sistemas de Informação – UEMG, Unidade Passos
 
 - Integrantes
 
-| Nome: 
-| Pedro Kaminski 
-| Nickolas Marcatto 
+| Nome: | conribuição: 
+| Pedro Kaminski | Realização das pesquisas e testes do trabalho no ambiente 
+| Nickolas Marcatto | Montagem geral do trabalho e commits 
 
 - Sobre o trabalho
 
